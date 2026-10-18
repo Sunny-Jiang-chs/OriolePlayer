@@ -7,9 +7,9 @@ Git 保存源码；`dist` 保存被 Git 忽略的构建产物。修改版本号�
 ```text
 dist/
   latest/                 当前源码对应的安装入口
-    HuangliPlayer-0.2.5-release.apk
-    HuangliPlayer-0.2.5-debug.apk
-    HuangliPlayer-0.2.5-web.zip
+    OriolePlayer-0.3.1-release.apk
+    OriolePlayer-0.3.1-debug.apk
+    OriolePlayer-0.3.1-web.zip
     *.sha256 / *-SHA256SUMS.txt
     *.build.json          各产物的源码、时间和校验记录
   archive/
@@ -21,6 +21,8 @@ dist/
 ```
 
 `latest` 中可以只有 Debug：这表示当前源码尚未构建 Release。不同源码状态的包不会并列冒充同一次构建。改过源码后，仅构建 Debug 会归档以前的 Release 和网页 ZIP；要准备手机安装包，使用 `-Variant Both` 或 `Release`。
+
+黄鹂英文名为 Oriole Player，新构建使用 `OriolePlayer` 文件前缀，网页 ZIP 的顶层目录同为 `OriolePlayer/`。已有 `HuangliPlayer` 和更早 `CGSceneStudio` 前缀的构建记录及归档继续可读，旧包保留原字节和文件名。
 
 ## 日常操作
 

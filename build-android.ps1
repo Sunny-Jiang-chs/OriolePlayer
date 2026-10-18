@@ -67,7 +67,7 @@ try {
     $gradleArguments += "-Pandroid.aapt2FromMavenOverride=$aaptPath"
     if (-not $Online) { $gradleArguments += '--offline' }
     $gradleArguments += $tasks
-    Write-Host "Building Huangli Player $Variant APK (player + author example only)..."
+    Write-Host "Building Oriole Player $Variant APK (player + author example only)..."
     & $GradlePath @gradleArguments
     if ($LASTEXITCODE -ne 0) { throw "Android build failed with exit code $LASTEXITCODE." }
 
@@ -76,14 +76,14 @@ try {
     foreach ($buildVariant in $variants) {
         $sourceApk = Join-Path $androidPath "app\build\outputs\apk\$buildVariant\app-$buildVariant.apk"
         if (-not (Test-Path -LiteralPath $sourceApk)) { throw "Expected APK missing: $sourceApk" }
-        $targetApk = Join-Path $outputPath "HuangliPlayer-$version-$buildVariant.apk"
+        $targetApk = Join-Path $outputPath "OriolePlayer-$version-$buildVariant.apk"
         Copy-Item -LiteralPath $sourceApk -Destination $targetApk -Force
         $hash = (Get-FileHash -LiteralPath $targetApk -Algorithm SHA256).Hash.ToLowerInvariant()
         [System.IO.File]::WriteAllText("$targetApk.sha256", "$hash  $([System.IO.Path]::GetFileName($targetApk))`n", [System.Text.UTF8Encoding]::new($false))
         & python $artifactTool publish --snapshot $buildSnapshot --artifact $targetApk --artifact "$targetApk.sha256" `
-            --record "HuangliPlayer-$version-$buildVariant.build.json" --kind "android-$buildVariant"
+            --record "OriolePlayer-$version-$buildVariant.build.json" --kind "android-$buildVariant"
         if ($LASTEXITCODE -ne 0) { throw 'Could not publish this build to dist\latest. See the error above.' }
-        Write-Host "APK: $(Join-Path $projectPath "dist\latest\HuangliPlayer-$version-$buildVariant.apk")"
+        Write-Host "APK: $(Join-Path $projectPath "dist\latest\OriolePlayer-$version-$buildVariant.apk")"
         Write-Host "SHA256: $hash"
     }
     Write-Host 'Release is signed with the local Android development key for direct installation; it is not a store release.'

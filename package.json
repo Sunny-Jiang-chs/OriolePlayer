@@ -1,5 +1,6 @@
 {
   "name": "huangli-player",
+  "description": "Oriole Player · 黄鹂播放器，CGScene Package 本地播放器",
   "version": "0.3.1",
   "private": true,
   "type": "module",

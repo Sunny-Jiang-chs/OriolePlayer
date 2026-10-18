@@ -1,4 +1,6 @@
-# 黄鹂播放器图标
+# 黄鹂播放器 · Oriole Player 品牌与图标
+
+对外英文名为 **Oriole Player**，与 **Nightingale Player** 对应；公开仓库名和新构建文件前缀为 `OriolePlayer`。中文名使用「黄鹂播放器」。`CGSceneStudio` 源码目录、`com.cgscenestudio.player` 应用标识、内部 npm 包名、用户数据和现有图标资源路径保持兼容；历史提示词保留原始内容，不以改名重写生成记录。
 
 当前使用 `huangli-player-icon-v2.png`，是黄鹂播放器的 1024×1024 正方形母版。2026-10-13 通过用户配置的图像生成接口，以 `gpt-image-2` 高质量模式生成，2026-10-14 接入项目。完整提示词保存在 `huangli-player-icon-v2.prompt.txt`；第一版母版和提示词保留供追溯。
 

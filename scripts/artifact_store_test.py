@@ -17,11 +17,22 @@ class ArtifactStoreTests(unittest.TestCase):
         self.mock.start()
         self.addCleanup(self.mock.stop)
 
-    def put(self, kind, payload=b"apk"):
-        path = self.root / "tmp" / store.unique_id() / f"HuangliPlayer-0.2.5-{kind}.apk"
+    def put(self, kind, payload=b"apk", prefix="OriolePlayer"):
+        path = self.root / "tmp" / store.unique_id() / f"{prefix}-0.2.5-{kind}.apk"
         path.parent.mkdir(parents=True)
         path.write_bytes(payload)
-        return store.publish([path], dict(self.snapshot), f"HuangliPlayer-0.2.5-{kind}.build.json", f"android-{kind}", self.root)
+        return store.publish([path], dict(self.snapshot), f"{prefix}-0.2.5-{kind}.build.json", f"android-{kind}", self.root)
+
+    def test_renamed_builds_resolve_and_archive_previous_names(self):
+        for prefix in ("CGSceneStudio", "HuangliPlayer", "OriolePlayer"):
+            with self.subTest(prefix=prefix):
+                self.put("release", prefix.encode(), prefix=prefix)
+                self.assertEqual(store.resolve("android-release", self.root).read_bytes(), prefix.encode())
+                self.assertEqual(len(list((self.root / "dist/latest").glob("*.build.json"))), 1)
+        self.assertEqual(
+            sorted(p.read_bytes() for p in (self.root / "dist/archive").rglob("*.apk")),
+            [b"CGSceneStudio", b"HuangliPlayer"],
+        )
 
     def test_build_pair_and_rebuild_preserve_previous_bytes(self):
         self.put("debug", b"old-debug")
@@ -68,9 +79,10 @@ class ArtifactStoreTests(unittest.TestCase):
         self.assertTrue(list((self.root / "dist/archive").rglob("web.zip")))
 
     def test_legacy_migration_is_lossless_and_idempotent(self):
-        for folder, name in [("android", "HuangliPlayer-0.2.3-debug.apk"), ("release", "HuangliPlayer-0.2.3-web.zip")]:
+        for folder, name in [("android", "CGSceneStudio-0.2.3-debug.apk"), ("android", "HuangliPlayer-0.2.3-release.apk"),
+                             ("release", "OriolePlayer-0.2.3-web.zip")]:
             path = self.root / "dist" / folder / name
-            path.parent.mkdir(parents=True)
+            path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(name.encode())
         private = self.root / "dist/packages/untouched.zip"
         private.parent.mkdir(parents=True)

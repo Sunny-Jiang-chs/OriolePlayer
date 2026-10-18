@@ -66,7 +66,7 @@ try {
     }
 
     if (-not $taskUrl) { throw "No available port between $Port and $($Port + 20)." }
-    Write-Host "Huangli Player: $taskUrl"
+    Write-Host "Oriole Player: $taskUrl"
     if (-not $NoBrowser) { Start-Process $taskUrl }
 } catch {
     Write-Host $_.Exception.Message -ForegroundColor Red

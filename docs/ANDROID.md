@@ -1,4 +1,4 @@
-# 黄鹂播放器 Android 版
+# 黄鹂播放器 · Oriole Player Android 版
 
 Android 版复用通用网页播放器与 CGScene Package 数据格式。APK 只内置独立创作的示例，用户作品通过 ZIP 或文件夹单独导入；不包含游戏解析器或本地游戏素材。手机预览无需电脑服务。
 
@@ -6,7 +6,7 @@ Android 版复用通用网页播放器与 CGScene Package 数据格式。APK 只
 
 ## 安装与导入
 
-正式版本在 [Releases](https://github.com/Sunny-Jiang-chs/huangli-player/releases) 下载；当前源码构建输出 `HuangliPlayer-0.3.1-release.apk`，复制到手机后安装。
+正式版本在 [Releases](https://github.com/Sunny-Jiang-chs/OriolePlayer/releases) 下载；已发布的 0.3.1 文件名为 `HuangliPlayer-0.3.1-release.apk`，改名后当前源码构建输出 `OriolePlayer-0.3.1-release.apk`，复制到手机后安装。
 
 1. 打开 **黄鹂播放器**，首次进入显示内置创作者示例。
 2. 点击顶部 **目录**，选择 **浏览目录（含隐藏）**、**系统目录选择器** 或 **导入 ZIP 数据包**。
@@ -84,8 +84,8 @@ OGG 模式使用 Vorbis q4 有损压缩，只生成副本，不修改源包；�
 
 | 文件 | 用途 |
 | --- | --- |
-| `HuangliPlayer-0.3.1-debug.apk` | 可连接 WebView 调试器的调试版 |
-| `HuangliPlayer-0.3.1-release.apk` | 关闭调试的安装版 |
+| `OriolePlayer-0.3.1-debug.apk` | 可连接 WebView 调试器的调试版 |
+| `OriolePlayer-0.3.1-release.apk` | 关闭调试的安装版 |
 | `*.sha256` | 对应 APK 的 SHA-256 校验值 |
 | `*.build.json` | Git 提交号、源码指纹、构建时间及文件校验值 |
 
@@ -100,7 +100,7 @@ OGG 模式使用 Vorbis q4 有损压缩，只生成副本，不修改源包；�
 也可使用已加入 PATH 的 adb 安装：
 
 ```powershell
-adb install -r .\dist\latest\HuangliPlayer-0.3.1-debug.apk
+adb install -r .\dist\latest\OriolePlayer-0.3.1-debug.apk
 ```
 
 日常修改先用内置示例检查载入、翻页、自动推进、对白、音量、全屏及横竖屏布局，再导入自己的作品核对素材与声音。Android 模拟器的结构性检查不能代替实体手机的触控体验与实际声音试听。

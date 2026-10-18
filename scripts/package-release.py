@@ -31,20 +31,20 @@ if catalog != {"packages": [{"id": "example", "title": "创作者模板", "uri":
 
 output = ROOT / "tmp" / f"web-build-{unique_id()}"
 output.mkdir(parents=True, exist_ok=True)
-archive = output / f"HuangliPlayer-{VERSION}-web.zip"
+archive = output / f"OriolePlayer-{VERSION}-web.zip"
 with ZipFile(archive, "w", compression=ZIP_DEFLATED, compresslevel=9) as package:
     for name in sorted(set(FILES)):
         path = ROOT / name
         if path.is_symlink() or not path.resolve().is_relative_to(ROOT.resolve()):
             raise SystemExit(f"Unexpected file outside player directory: {name}")
-        package.write(path, arcname=f"HuangliPlayer/{name}")
+        package.write(path, arcname=f"OriolePlayer/{name}")
 
-checksums = output / f"HuangliPlayer-{VERSION}-SHA256SUMS.txt"
+checksums = output / f"OriolePlayer-{VERSION}-SHA256SUMS.txt"
 checksums.write_text("".join(
     f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n"
     for path in (apk, archive)
 ), encoding="utf-8")
-record = publish([archive, checksums], SNAPSHOT, f"HuangliPlayer-{VERSION}-web.build.json", "web")
+record = publish([archive, checksums], SNAPSHOT, f"OriolePlayer-{VERSION}-web.build.json", "web")
 print(json.dumps({"version": VERSION, "webFiles": len(set(FILES)), "zip": str(record.parent / archive.name),
                   "zipBytes": archive.stat().st_size, "apk": str(apk), "checksums": str(record.parent / checksums.name),
                   "buildRecord": str(record)}, ensure_ascii=False))

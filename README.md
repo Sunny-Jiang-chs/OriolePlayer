@@ -1,8 +1,8 @@
-# 黄鹂播放器
+# 黄鹂播放器 · Oriole Player
 
 > 共同工作区：[MediaSuite](../README.md) · 共同开发与前端规范：[AGENTS.md](../AGENTS.md)。
 
-使用日光系列图标：金鸟、日轮与暖象牙背景，和场景工坊「拾景」配套。图标母版及平台适配说明见 [品牌素材](assets/branding/README.md)。
+英文名统一为 **Oriole Player**，与夜莺的 **Nightingale Player** 对应；Oriole 即黄鹂。使用日光系列图标：金鸟、日轮与暖象牙背景，和场景工坊「拾景」配套。图标母版及平台适配说明见 [品牌素材](assets/branding/README.md)。
 
 面向 CG 创作者与视觉小说作者的本地预览工具。把每页的画面、对白、配音、背景音乐和选项组织为 **CGScene Package**，即可在桌面浏览器或 Android 手机上阅读与核对。
 
@@ -10,12 +10,14 @@
 
 ## 下载与开始使用
 
-在 [Releases](https://github.com/Sunny-Jiang-chs/huangli-player/releases) 页面下载，当前版本为 [v0.3.1](https://github.com/Sunny-Jiang-chs/huangli-player/releases/tag/v0.3.1)：
+在 [Releases](https://github.com/Sunny-Jiang-chs/OriolePlayer/releases) 页面下载，当前版本为 [v0.3.1](https://github.com/Sunny-Jiang-chs/OriolePlayer/releases/tag/v0.3.1)：
 
 | 文件 | 使用方式 |
 | --- | --- |
 | `HuangliPlayer-0.3.1-release.apk` | 安装到 Android 手机，导入标准数据包 |
 | `HuangliPlayer-0.3.1-web.zip` | 解压后在电脑启动本地网页播放器 |
+
+已发布的 0.3.1 保留原下载文件名；改名后新构建统一使用 `OriolePlayer-<版本>-release.apk` 与 `OriolePlayer-<版本>-web.zip`。中文应用名仍为「黄鹂播放器」，已有安装、作品和阅读记录继续兼容。
 
 两种版本均内置小型创作者示例，支持 1.2 动态图层；Android 版提供作品位置与空间管理。自己的作品作为独立数据包导入，不需要重新编译播放器。各版本的更新内容见对应 Release 说明。
 

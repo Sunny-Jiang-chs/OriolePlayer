@@ -11,6 +11,7 @@ import subprocess
 import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
+ARTIFACT_PREFIXES = ("OriolePlayer", "HuangliPlayer", "CGSceneStudio")
 
 
 def utc_now():
@@ -130,7 +131,7 @@ def publish(artifacts, snapshot, record_name, kind, root=ROOT):
     else:
         for old_path, old in previous:
             # A web bundle's combined checksum file also covers the release APK.
-            if old_path.name == record_name or kind == "android-release" and old.get("kind") == "web":
+            if old_path.name == record_name or old.get("kind") == kind or kind == "android-release" and old.get("kind") == "web":
                 files = [latest / item["name"] for item in old["artifacts"]] + [old_path]
                 archive_files([p for p in files if p.exists()], old["version"], root)
     for name in names + [record_name]:
@@ -143,8 +144,10 @@ def publish(artifacts, snapshot, record_name, kind, root=ROOT):
 
 def resolve(kind, root=ROOT):
     current = source_state(root)
-    record_path = root / "dist/latest" / f"HuangliPlayer-{current['version']}-{kind.removeprefix('android-')}.build.json"
-    if not record_path.is_file():
+    records = (root / "dist/latest" / f"{prefix}-{current['version']}-{kind.removeprefix('android-')}.build.json"
+               for prefix in ARTIFACT_PREFIXES)
+    record_path = next((path for path in records if path.is_file()), None)
+    if record_path is None:
         raise ValueError(f"No current {kind} build. Run build-android.ps1 first.")
     record = read_json(record_path)
     if record.get("kind") != kind or identity(record) != identity(current):
@@ -164,7 +167,7 @@ def migrate(root=ROOT):
         if not directory.exists():
             continue
         for path in directory.iterdir():
-            match = re.fullmatch(r"(?:CGSceneStudio|HuangliPlayer)-(\d+\.\d+\.\d+)-.+", path.name)
+            match = re.fullmatch(rf"(?:{'|'.join(ARTIFACT_PREFIXES)})-(\d+\.\d+\.\d+)-.+", path.name)
             if path.is_file() and match:
                 groups.setdefault(match[1], []).append(path)
     results = []

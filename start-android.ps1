@@ -99,7 +99,7 @@ try {
     $taskLaunchExit = $LASTEXITCODE
     $taskLaunch | ForEach-Object { Write-Host $_ }
     if ($taskLaunchExit -ne 0 -or ($taskLaunch -join "`n") -match '(?m)^Error:') { throw 'The player could not open.' }
-    Write-Host 'Huangli Player is open in the Android emulator.' -ForegroundColor Green
+    Write-Host 'Oriole Player is open in the Android emulator.' -ForegroundColor Green
 } catch {
     Write-Host $_.Exception.Message -ForegroundColor Red
     exit 1
