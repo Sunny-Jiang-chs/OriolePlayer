@@ -2,7 +2,7 @@ import groovy.json.JsonOutput
 
 apply plugin: 'com.android.application'
 
-def studioRoot = rootProject.projectDir.parentFile
+def playerRoot = rootProject.projectDir.parentFile
 def generatedWebAssets = layout.buildDirectory.dir('generated/webAssets')
 
 android {
@@ -58,13 +58,14 @@ tasks.register('syncWebAssets', Sync) {
     description = 'Bundle the common player and the small author example only.'
     doFirst {
         for (String required : ['player/vendor/cubism/runtime.js', 'player/vendor/cubism/live2dcubismcore.min.js']) {
-            if (!new File(studioRoot, required).isFile()) throw new GradleException('Missing local Cubism runtime; run node scripts/build-cubism.mjs first: ' + required)
+            if (!new File(playerRoot, required).isFile()) throw new GradleException('Missing local Cubism runtime; run node scripts/build-cubism.mjs first: ' + required)
         }
     }
     into generatedWebAssets.map { it.dir('web') }
-    from(studioRoot) {
+    from(playerRoot) {
         include 'index.html'
         include 'player/**'
+        include 'format/**'
         include 'datasets/example/package.json'
         include 'datasets/example/media/**'
         exclude '**/__pycache__/**'

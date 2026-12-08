@@ -5,7 +5,7 @@ WAV sounds are generated locally; they contain no game assets.
 
 ## Preview
 
-Open the studio and load `datasets/example/package.json`. The four-page story
+Open Oriole Player and load `datasets/example/package.json`. The four-page story
 includes a shared visual across two pages, music that continues across pages,
 one sound effect, two branch destinations, and an explicit music stop.
 
@@ -34,4 +34,4 @@ Choices point to `targetSceneId` and `targetPageId`. This example keeps the two
 endings in separate scenes so selecting either branch does not fall through to
 the other ending. It omits `audioState` to demonstrate sequential event state.
 
-The data contract is `schema/cgscene-package.schema.json`, version `1.0.0`.
+This fixture uses CG Scene Package 1.0.0. The [current schema](../../schema/cgscene-package.schema.json) also describes later package versions.

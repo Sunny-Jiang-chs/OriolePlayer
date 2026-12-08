@@ -6,13 +6,13 @@
   <meta name="theme-color" content="#111214">
   <title>黄鹂播放器 · Oriole Player</title>
   <meta name="application-name" content="黄鹂播放器">
-  <link rel="icon" type="image/png" sizes="32x32" href="./player/branding/huangli-icon-32.png?v=3">
-  <link rel="icon" type="image/png" sizes="192x192" href="./player/branding/huangli-icon-192.png?v=3">
+  <link rel="icon" type="image/png" sizes="32x32" href="./player/branding/oriole-icon-32.png?v=3">
+  <link rel="icon" type="image/png" sizes="192x192" href="./player/branding/oriole-icon-192.png?v=3">
   <link rel="stylesheet" href="./player/app.css">
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="./" aria-label="黄鹂播放器首页"><img src="./player/branding/huangli-icon-192.png?v=3" alt="" width="26" height="26"><span class="brand-title"><span>黄鹂</span><span class="brand-role">播放器</span></span></a>
+    <a class="brand" href="./" aria-label="黄鹂播放器首页"><img src="./player/branding/oriole-icon-192.png?v=3" alt="" width="26" height="26"><span class="brand-title"><span>黄鹂</span><span class="brand-role">播放器</span></span></a>
     <div class="project-name"><span id="project-title">正在载入数据包</span><span id="project-meta" class="muted"></span></div>
     <div class="top-actions">
       <a id="desktop-organizer-link" class="icon-button directory-button" href="./organizer/index.html" title="在拾景中筛选场景并重新导出数据包" hidden><i data-lucide="list-filter"></i><span>拾景</span></a>
@@ -102,27 +102,6 @@
   <button id="panel-backdrop" class="panel-backdrop" type="button" aria-label="关闭侧栏" hidden></button>
   <div id="toast" class="toast" role="status" hidden></div>
   <script src="./player/vendor/lucide.min.js"></script>
-  <script type="module">
-    if (!window.CGSceneNative && location.hostname !== 'appassets.androidplatform.net') {
-      const organizerLink = document.getElementById('desktop-organizer-link');
-      try {
-        const response = await fetch('./__cgscene_status', { cache: 'no-store' });
-        const status = response.ok ? await response.json() : null;
-        if (status?.organizer?.url) {
-          const organizerUrl = new URL(status.organizer.url, location.href);
-          const currentPackage = new URLSearchParams(location.search).get('package');
-          if (currentPackage) {
-            const manifest = new URL(currentPackage, location.href);
-            if (manifest.origin === location.origin) organizerUrl.searchParams.set('package', manifest.href);
-          }
-          if (organizerUrl.origin === location.origin) {
-            organizerLink.href = organizerUrl.href;
-            organizerLink.hidden = false;
-          }
-        }
-      } catch { /* Standalone/static player installations have no organizer integration. */ }
-    }
-  </script>
   <script type="module" src="./player/app.js"></script>
 </body>
 </html>

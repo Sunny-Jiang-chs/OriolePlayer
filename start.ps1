@@ -1,16 +1,17 @@
 param(
     [ValidateRange(1024, 65515)][int]$Port = 8768,
-    [switch]$NoBrowser
+    [switch]$NoBrowser,
+    [switch]$Organizer
 )
 
 $ErrorActionPreference = 'Stop'
 $taskProjectRoot = $PSScriptRoot.TrimEnd([char[]]'\/')
 
-function Get-StudioStatus([int]$CandidatePort) {
+function Get-PlayerStatus([int]$CandidatePort) {
     try {
         $taskStatus = Invoke-RestMethod -Uri "http://127.0.0.1:$CandidatePort/__cgscene_status" -TimeoutSec 1
-        if ($taskStatus.app -eq 'cg-scene-studio' -and
-            $taskStatus.integrationVersion -eq 1 -and
+        if ($taskStatus.app -eq 'oriole-player' -and
+            $taskStatus.integrationVersion -eq 2 -and
             $taskStatus.root.TrimEnd([char[]]'\/') -eq $taskProjectRoot) {
             return $taskStatus
         }
@@ -29,19 +30,20 @@ try {
     $taskServerFile = Join-Path $taskProjectRoot 'server.mjs'
     $taskLogs = Join-Path $taskProjectRoot 'tmp'
     $taskUrl = $null
+    $taskPage = if ($Organizer) { '/organizer/index.html' } else { '/' }
     $taskNode = Get-Command node.exe -ErrorAction SilentlyContinue
-    $taskNodePath = if ($taskNode) { $taskNode.Source } else { 'D:\tools\node_js\node.exe' }
+    $taskNodePath = $taskNode.Source
 
     foreach ($taskCandidatePort in $Port..($Port + 20)) {
         if (-not (Test-PortAvailable $taskCandidatePort)) {
-            if (Get-StudioStatus $taskCandidatePort) {
-                $taskUrl = "http://127.0.0.1:$taskCandidatePort/"
+            if (Get-PlayerStatus $taskCandidatePort) {
+                $taskUrl = "http://127.0.0.1:$taskCandidatePort$taskPage"
                 break
             }
             continue
         }
 
-        if (-not (Test-Path -LiteralPath $taskNodePath -PathType Leaf)) {
+        if (-not $taskNodePath) {
             throw 'Node.js was not found. Install Node.js or add node.exe to PATH.'
         }
         New-Item -ItemType Directory -Force -Path $taskLogs | Out-Null
@@ -53,8 +55,8 @@ try {
             -RedirectStandardError $taskErrorLog -PassThru
 
         for ($taskAttempt = 0; $taskAttempt -lt 25; $taskAttempt++) {
-            if (Get-StudioStatus $taskCandidatePort) {
-                $taskUrl = "http://127.0.0.1:$taskCandidatePort/"
+            if (Get-PlayerStatus $taskCandidatePort) {
+                $taskUrl = "http://127.0.0.1:$taskCandidatePort$taskPage"
                 break
             }
             $taskProcess.Refresh()

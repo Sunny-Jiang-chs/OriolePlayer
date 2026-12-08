@@ -2,14 +2,19 @@
 param(
     [ValidateSet('Debug', 'Release', 'Both')]
     [string]$Variant = 'Both',
-    [string]$SdkPath = 'D:\tools\android-sdk',
-    [string]$JdkPath = 'D:\tools\jdk17\jdk-17.0.20+8',
+    [string]$SdkPath = $env:ANDROID_HOME,
+    [string]$JdkPath = $env:JAVA_HOME,
     [string]$GradlePath = '',
-    [string]$GradleCachePath = 'D:\tools\gradle-user-home',
+    [string]$GradleCachePath = $env:GRADLE_USER_HOME,
     [switch]$Online
 )
 
 $ErrorActionPreference = 'Stop'
+if (-not $SdkPath) {
+    $SdkPath = if ($env:ANDROID_SDK_ROOT) { $env:ANDROID_SDK_ROOT } else { Join-Path $env:LOCALAPPDATA 'Android\Sdk' }
+}
+if (-not $JdkPath) { throw 'Set JAVA_HOME or pass -JdkPath with a JDK 17 installation.' }
+if (-not $GradleCachePath) { $GradleCachePath = Join-Path $env:USERPROFILE '.gradle' }
 $projectPath = $PSScriptRoot
 $androidPath = Join-Path $projectPath 'android'
 $artifactTool = Join-Path $projectPath 'scripts\artifact_store.py'
@@ -23,7 +28,7 @@ $sourceState = Get-Content -LiteralPath $buildSnapshot -Raw | ConvertFrom-Json
 $version = $sourceState.version
 
 if (-not (Test-Path -LiteralPath (Join-Path $SdkPath 'platforms\android-36\android.jar'))) {
-    throw "Android SDK 36 not found: $SdkPath. Install platforms;android-36 and build-tools;36.1.0 in D:\tools, or pass -SdkPath."
+    throw "Android SDK 36 not found: $SdkPath. Install platforms;android-36 and build-tools;36.1.0. Set ANDROID_HOME or pass -SdkPath."
 }
 $aaptPath = Join-Path $SdkPath 'build-tools\36.1.0\aapt2.exe'
 if (-not (Test-Path -LiteralPath $aaptPath)) {
@@ -40,9 +45,11 @@ if (-not $GradlePath) {
         $gradleCandidates = @(Get-ChildItem -LiteralPath $gradleDistribution -Filter gradle.bat -File -Recurse -ErrorAction SilentlyContinue)
     }
     if ($gradleCandidates.Count) { $GradlePath = $gradleCandidates[0].FullName }
+    elseif ($env:GRADLE_HOME) { $GradlePath = Join-Path $env:GRADLE_HOME 'bin\gradle.bat' }
+    else { $GradlePath = (Get-Command gradle.bat -ErrorAction SilentlyContinue).Source }
 }
 if (-not $GradlePath -or -not (Test-Path -LiteralPath $GradlePath -PathType Leaf)) {
-    throw 'Gradle 8.13 is required. Install it under D:\tools or pass -GradlePath with the path to bin\gradle.bat.'
+    throw 'Gradle 8.13 is required. Add it to PATH or pass -GradlePath with the path to bin\gradle.bat.'
 }
 
 $localProperties = 'sdk.dir=' + $SdkPath.Replace('\', '/').Replace(':', '\:') + "`n"

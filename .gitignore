@@ -1,4 +1,4 @@
-# Track the player through an explicit allowlist. New folders stay local by default.
+# Track public player and workbench sources, plus the authored example.
 /*
 !/.gitignore
 !/.gitattributes
@@ -11,7 +11,9 @@
 !/start.ps1
 !/Start-Organizer.cmd
 !/start-organizer.ps1
-!/shared-lock.json
+!/format/
+!/test/
+!/organizer/
 !/Start-Android.cmd
 !/start-android.ps1
 !/Build-Android.cmd
@@ -27,25 +29,29 @@
 /assets/*
 !/assets/branding/
 /assets/branding/*
-!/assets/branding/huangli-player-icon-v1.png
-!/assets/branding/huangli-player-icon-v1.prompt.txt
-!/assets/branding/huangli-player-icon-v2.png
-!/assets/branding/huangli-player-icon-v2.prompt.txt
+!/assets/branding/oriole-player-icon-v1.png
+!/assets/branding/oriole-player-icon-v1.prompt.txt
+!/assets/branding/oriole-player-icon-v2.png
+!/assets/branding/oriole-player-icon-v2.prompt.txt
 !/assets/branding/README.md
+!/assets/branding/scenepicker/
 
 /docs/*
 !/docs/ANDROID.md
 !/docs/ARCHITECTURE.md
+!/docs/ANIMATION.md
+!/docs/SCENE_CHAIN_CHECK.md
+!/docs/VERSIONS.md
 /scripts/*
 !/scripts/build-cubism.mjs
 !/scripts/build-animation-demo.mjs
 !/scripts/animation-smoke.html
-!/docs/ANIMATION.md
+!/scripts/build-thumbnail-runtime.mjs
+!/scripts/check-scene-chain.mjs
 !/scripts/package-dataset.py
 !/scripts/package-release.py
 !/scripts/artifact_store.py
 !/scripts/artifact_store_test.py
-!/docs/VERSIONS.md
 /datasets/*
 !/datasets/index.json
 !/datasets/example/

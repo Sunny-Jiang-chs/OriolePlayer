@@ -3,7 +3,9 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 const root = fileURLToPath(new URL("../", import.meta.url));
-const sdk = path.resolve(process.argv[2] || "D:/tools/CubismSdkForWeb-5-r.5");
+const sdkDirectory = process.argv[2] || process.env.CUBISM_SDK_HOME;
+if (!sdkDirectory) throw new Error("Pass the Cubism SDK for Web 5-r.5 directory or set CUBISM_SDK_HOME.");
+const sdk = path.resolve(sdkDirectory);
 const output = path.join(root, "datasets/animation-demo");
 await mkdir(output, { recursive: true });
 const origin = path.join(sdk, "Samples/Resources/Wanko");
@@ -33,10 +35,10 @@ const pages = entries.map(([label, body, layers], i) => ({ id: `p${i + 1}`, orde
   text: { speaker: "预览说明", body }, visual: { assetId: null, status: "unresolved" },
   visualState: { width: 1280, height: 720, background: "#000000", layers }, audioEvents: [], choices: [],
   next: i < entries.length - 1 ? { targetPageId: `p${i + 2}`, status: "resolved" } : null }));
-const manifest = { schemaVersion: "1.2.0", project: { id: "animation-demo", title: "动态页面演示 · Wanko", engine: "CGScene 1.2" },
+const manifest = { schemaVersion: "1.2.0", project: { id: "animation-demo", title: "动态页面演示 · Wanko", engine: "CG Scene Package 1.2" },
   assets: { visuals: [asset, { id: "background", kind: "image", uri: "background.svg", status: "available" }], audio: [] },
   scenes: [{ id: "animation", title: "图层与动画生命周期", entryPageId: "p1", pages }] };
-const ffmpeg = process.env.FFMPEG_EXE || "D:/tools/ffmpeg/ffmpeg-9.0.1-essentials_build/bin/ffmpeg.exe";
+const ffmpeg = process.env.FFMPEG_EXE || "ffmpeg";
 const video = spawnSync(ffmpeg, ["-hide_banner", "-loglevel", "error", "-nostdin", "-y", "-f", "lavfi", "-i", "testsrc2=size=640x360:rate=24", "-t", "3", "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart", path.join(output, "test-pattern.mp4")], { stdio: "inherit" });
 if (video.error || video.status !== 0) throw new Error("无法生成合成视频，请设置 FFMPEG_EXE");
 manifest.assets.visuals.push({ id: "video", kind: "video", uri: "test-pattern.mp4", status: "available" });

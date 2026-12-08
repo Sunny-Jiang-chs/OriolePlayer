@@ -3,20 +3,28 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 const root = fileURLToPath(new URL("../", import.meta.url));
-const sdk = path.resolve(process.argv[2] || "D:/tools/CubismSdkForWeb-5-r.5");
-const bun = process.env.BUN_EXE || path.join(process.env.USERPROFILE || "", ".bun/bin/bun.exe");
+const sdkDirectory = process.argv[2] || process.env.CUBISM_SDK_HOME;
+if (!sdkDirectory) throw new Error("Pass the Cubism SDK for Web 5-r.5 directory or set CUBISM_SDK_HOME.");
+const sdk = path.resolve(sdkDirectory);
+const bun = process.env.BUN_EXE || "bun";
 const output = path.join(root, "player/vendor/cubism");
 const tmp = path.join(root, "tmp/cubism-build");
 await mkdir(tmp, { recursive: true });
 await mkdir(path.join(output, "licenses"), { recursive: true });
 const runner = path.join(tmp, "bundle.mjs");
 await writeFile(runner, `import path from 'node:path';
-const result = await Bun.build({ entrypoints: [${JSON.stringify(path.join(root, "player/cubism/runtime.ts"))}], target: 'browser', format: 'esm', minify: true,
-  plugins: [{ name: 'local-cubism-framework', setup(build) {
-    build.onResolve({ filter: /^@framework\\// }, args => ({ path: path.join(${JSON.stringify(sdk)}, 'Framework/src', args.path.slice('@framework/'.length) + '.ts') }));
-  }}] });
-if (!result.success) { for (const log of result.logs) console.error(log); process.exit(1); }
-await Bun.write(${JSON.stringify(path.join(output, "runtime.js"))}, result.outputs[0]);
+const targets = [
+  [${JSON.stringify(path.join(root, "player/cubism/runtime.ts"))}, ${JSON.stringify(path.join(output, "runtime.js"))}],
+  [${JSON.stringify(path.join(root, "organizer/preview/cubism-thumbnail.ts"))}, ${JSON.stringify(path.join(root, "organizer/preview/thumbnail.js"))}],
+];
+for (const [source, destination] of targets) {
+  const result = await Bun.build({ entrypoints: [source], target: 'browser', format: 'esm', minify: true,
+    plugins: [{ name: 'local-cubism-framework', setup(build) {
+      build.onResolve({ filter: /^@framework\\// }, args => ({ path: path.join(${JSON.stringify(sdk)}, 'Framework/src', args.path.slice('@framework/'.length) + '.ts') }));
+    }}] });
+  if (!result.success) { for (const log of result.logs) console.error(log); process.exit(1); }
+  await Bun.write(destination, result.outputs[0]);
+}
 `);
 const result = spawnSync(bun, [runner], { cwd: root, stdio: "inherit" });
 if (result.error) throw result.error;

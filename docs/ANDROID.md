@@ -1,6 +1,6 @@
 # 黄鹂播放器 · Oriole Player Android 版
 
-Android 版复用通用网页播放器与 CGScene Package 数据格式。APK 只内置独立创作的示例，用户作品通过 ZIP 或文件夹单独导入；不包含游戏解析器或本地游戏素材。手机预览无需电脑服务。
+Android 版复用通用网页播放器与 CG Scene Package 数据格式。APK 内置独立创作的示例，用户作品通过 ZIP 或文件夹导入。手机可在离线状态下预览作品。
 
 支持 Android 8.0（API 26）及以上，编译与目标版本为 Android 16（API 36）。应用没有原生 ABI 依赖，可用于 ARM64 手机和 x86_64 模拟器；媒体格式与实际内存表现还取决于设备的系统 WebView。
 
@@ -13,7 +13,7 @@ Android 版复用通用网页播放器与 CGScene Package 数据格式。APK 只
 3. ZIP 根目录或所选目录必须包含 `package.json`，并保留其引用媒体的相对路径。
 4. 等待载入后选择场景，配音、BGM 与音效默认开启，声音按钮用于静音或取消静音。
 
-支持 CGScene Package 1.0 / 1.1 / 1.2，包含按页静态画面、视频和 Live2D。三种方式的区别：
+支持 CG Scene Package 1.0 / 1.1 / 1.2，包含按页静态画面、视频和 Live2D。三种导入方式使用不同的存储位置。
 
 | 入口 | 访问方式 |
 | --- | --- |
@@ -76,7 +76,7 @@ OGG 模式使用 Vorbis q4 有损压缩，只生成副本，不修改源包；�
 .\build-android.ps1 -Variant Release
 ```
 
-构建脚本支持 `-SdkPath`、`-JdkPath`、`-GradlePath` 和 `-GradleCachePath` 配置本机工具路径。`-GradlePath` 指向 Gradle 的 `bin\gradle.bat`。默认使用现有缓存离线编译；首次准备 Maven 依赖时可加 `-Online`。请按本机环境配置路径，不要求使用原开发者的目录。
+构建脚本读取 `ANDROID_HOME`、`JAVA_HOME` 及 `GRADLE_USER_HOME`。Gradle 优先使用缓存中的 8.13 发行版，也可通过 `GRADLE_HOME` 或 PATH 提供。可用 `-SdkPath`、`-JdkPath`、`-GradlePath` 和 `-GradleCachePath` 覆盖路径。`-GradlePath` 指向 `bin\gradle.bat`。已有 Maven 依赖时使用默认离线模式，首次构建可加 `-Online`。
 
 构建使用 SDK 自带的 `aapt2`，将播放器和 `datasets/example` 复制到生成的 assets，不扫描或打包其他数据包。修改网页后重新构建即可更新手机播放器。当前构建关闭自动 Release Lint；工具齐全后可单独执行 Gradle `lint`。
 
@@ -95,7 +95,7 @@ OGG 模式使用 Vorbis q4 有损压缩，只生成副本，不修改源包；�
 
 ## 模拟器与本地验证
 
-准备 Android SDK、系统镜像和 AVD 后，双击 `Start-Android.cmd` 会先增量构建最新 debug APK，再启动模拟器、覆盖安装并打开播放器；原有应用数据会保留。日志位于 `tmp/`。可通过 `start-android.ps1` 的 `-SdkPath`、`-AvdPath`、`-AvdName` 指定本机模拟器配置，或用 `-SkipBuild` 在确认 APK 已更新时直接安装。
+准备 Android SDK、系统镜像和 AVD 后，双击 `Start-Android.cmd` 会先增量构建最新 Debug APK，再启动模拟器、覆盖安装并打开播放器。日志位于 `tmp/`。默认使用 `ANDROID_AVD_HOME` 或当前用户的 AVD 目录。只有一个 AVD 时会自动选择，有多个时请在 `start-android.ps1` 后加 `-AvdName` 指定名称。可用 `-SdkPath`、`-AvdPath` 覆盖目录，也可用 `-SkipBuild` 安装与源码匹配的已有 APK。
 
 也可使用已加入 PATH 的 adb 安装：
 

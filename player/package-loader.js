@@ -1,6 +1,6 @@
-import { normalizePackage } from "./vendor/cgscene/package-model.js";
-import { safeRelativePath } from "./vendor/cgscene/package-utils.js";
-export { normalizePackage, SCHEMA_VERSION } from "./vendor/cgscene/package-model.js";
+import { normalizePackage } from "../format/package-model.js";
+import { safeRelativePath } from "../format/package-utils.js";
+export { normalizePackage, SCHEMA_VERSION } from "../format/package-model.js";
 
 export async function loadUrlPackage(url) {
   const manifestUrl = new URL(url, location.href);
@@ -13,7 +13,7 @@ export async function loadUrlPackage(url) {
     throw new Error(localMessage || `数据包请求失败 (${response.status})：${manifestUrl.pathname}`);
   }
   const data = normalizePackage(await response.json());
-  return { data, resolve: (uri) => new URL(uri, manifestUrl).href, dispose() {} };
+  return { data, manifestUrl, resolve: (uri) => new URL(uri, manifestUrl).href, dispose() {} };
 }
 
 export async function loadDirectoryPackage(fileList) {

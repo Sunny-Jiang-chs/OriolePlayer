@@ -1,18 +1,24 @@
 [CmdletBinding()]
 param(
-    [string]$SdkPath = 'D:\tools\android-sdk',
-    [string]$AvdPath = 'D:\tools\android-home',
-    [ValidatePattern('^[A-Za-z0-9_.-]+$')][string]$AvdName = 'northward_api36',
+    [string]$SdkPath = $env:ANDROID_HOME,
+    [string]$AvdPath = $env:ANDROID_AVD_HOME,
+    [ValidatePattern('^[A-Za-z0-9_.-]+$')][string]$AvdName,
     [switch]$SkipBuild
 )
 
 $ErrorActionPreference = 'Stop'
+if (-not $SdkPath) {
+    $SdkPath = if ($env:ANDROID_SDK_ROOT) { $env:ANDROID_SDK_ROOT } else { Join-Path $env:LOCALAPPDATA 'Android\Sdk' }
+}
+if (-not $AvdPath) {
+    $AvdPath = if ($env:ANDROID_USER_HOME) { Join-Path $env:ANDROID_USER_HOME 'avd' } else { Join-Path $env:USERPROFILE '.android\avd' }
+}
 $taskAdb = Join-Path $SdkPath 'platform-tools\adb.exe'
 $taskEmulator = Join-Path $SdkPath 'emulator\emulator.exe'
 $taskLogs = Join-Path $PSScriptRoot 'tmp'
 $taskPreviousAvd = $env:ANDROID_AVD_HOME
 
-function Find-StudioEmulator {
+function Find-PlayerEmulator {
     $taskDevices = & $taskAdb devices 2>$null
     foreach ($taskLine in $taskDevices) {
         if ($taskLine -match '^(emulator-\d+)\s+device\b') {
@@ -28,6 +34,11 @@ try {
     foreach ($taskTool in @($taskAdb, $taskEmulator)) {
         if (-not (Test-Path -LiteralPath $taskTool -PathType Leaf)) { throw "Missing Android tool: $taskTool" }
     }
+    if (-not $AvdName) {
+        $registered = @(Get-ChildItem -LiteralPath $AvdPath -Filter '*.ini' -File -ErrorAction SilentlyContinue)
+        if ($registered.Count -ne 1) { throw "Pass -AvdName with the name of a registered AVD in $AvdPath." }
+        $AvdName = $registered[0].BaseName
+    }
     if (-not $SkipBuild) {
         Write-Host 'Building the latest Android debug preview (including current player files)...'
         & (Join-Path $PSScriptRoot 'build-android.ps1') -Variant Debug -SdkPath $SdkPath
@@ -38,7 +49,7 @@ try {
     $env:ANDROID_AVD_HOME = $AvdPath
     & $taskAdb start-server
     if ($LASTEXITCODE -ne 0) { throw 'ADB could not start.' }
-    $taskSerial = Find-StudioEmulator
+    $taskSerial = Find-PlayerEmulator
 
     # The previous automated check used a windowless emulator. Reopen that AVD
     # with its normal window, retaining the existing userdata and imported packages.
@@ -79,7 +90,7 @@ try {
     $taskDeadline = (Get-Date).AddSeconds(180)
     $taskReady = $false
     do {
-        if (-not $taskSerial) { $taskSerial = Find-StudioEmulator }
+        if (-not $taskSerial) { $taskSerial = Find-PlayerEmulator }
         if ($taskSerial) {
             $taskBoot = & $taskAdb -s $taskSerial shell getprop sys.boot_completed 2>$null
             if (($taskBoot -join '').Trim() -eq '1') { $taskReady = $true; break }

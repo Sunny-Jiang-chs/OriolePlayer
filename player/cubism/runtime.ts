@@ -2,7 +2,7 @@ import { CubismFramework, Option } from '@framework/live2dcubismframework';
 import { CubismMatrix44 } from '@framework/math/cubismmatrix44';
 import { CubismUserModel } from '@framework/model/cubismusermodel';
 import { CubismShaderManager_WebGL } from '@framework/rendering/cubismshader_webgl';
-import { dependencyUri } from '../vendor/cgscene/visual-state.js';
+import { dependencyUri } from '../../format/visual-state.js';
 
 // The SDK is bundled at build time; Core is loaded locally by visual-stage.js.
 let liveSessions = 0;

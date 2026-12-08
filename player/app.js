@@ -1,6 +1,6 @@
 import { loadUrlPackage, loadDirectoryPackage } from "./package-loader.js";
 import { getDecoder } from "./decoders/registry.js";
-import { hasExplicitFlow } from "./vendor/cgscene/visual-state.js";
+import { hasExplicitFlow } from "../format/visual-state.js";
 import { VisualStage } from "./visual-stage.js";
 
 const $ = (id) => document.getElementById(id);
@@ -1084,6 +1084,14 @@ function usePackage(source) {
   $("animation-pause").setAttribute("aria-pressed", "false");
   state.source?.dispose();
   state.source = source;
+  const organizerLink = $("desktop-organizer-link");
+  if (!window.CGSceneNative && location.hostname !== "appassets.androidplatform.net") {
+    const organizerUrl = new URL("./organizer/index.html", location.href);
+    if (source.manifestUrl && source.manifestUrl.origin === location.origin) {
+      organizerUrl.searchParams.set("package", source.manifestUrl.href);
+    }
+    organizerLink.href = organizerUrl.href;
+  }
   state.data = source.data;
   state.scene = null;
   el.search.value = "";
@@ -1146,6 +1154,7 @@ function choosePackageUrl(value, title) {
 }
 
 async function start() {
+  $("desktop-organizer-link").hidden = Boolean(window.CGSceneNative) || location.hostname === "appassets.androidplatform.net";
   const token = state.loadToken;
   await refreshPackageCatalog();
   if (token !== state.loadToken) return;

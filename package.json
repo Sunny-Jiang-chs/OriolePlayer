@@ -1,11 +1,14 @@
 {
-  "name": "huangli-player",
-  "description": "Oriole Player · 黄鹂播放器，CGScene Package 本地播放器",
+  "name": "oriole-player",
+  "description": "Oriole Player · 黄鹂播放器，CG Scene Package 桌面工作台与播放器",
   "version": "0.3.1",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "node server.mjs",
+    "test:format": "node --test test/format.test.mjs test/visual-state.test.mjs",
+    "test:organizer": "node --test organizer/core.test.mjs organizer/io.test.mjs organizer/transfer.test.mjs organizer/dynamic.test.mjs",
+    "check:scene-chain": "node scripts/check-scene-chain.mjs",
     "build:cubism": "node scripts/build-cubism.mjs",
     "demo:animation": "node scripts/build-animation-demo.mjs"
   }

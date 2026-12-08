@@ -98,7 +98,7 @@ public final class MainActivity extends Activity {
         web.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onConsoleMessage(ConsoleMessage message) {
                 if (BuildConfig.DEBUG && message.messageLevel() == ConsoleMessage.MessageLevel.ERROR)
-                    android.util.Log.e("CGSceneWeb", message.message());
+                    android.util.Log.e("OriolePlayer", message.message());
                 return true;
             }
             @Override public void onPermissionRequest(PermissionRequest request) { request.deny(); }

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111214">
+  <title>拾景 · Scenepicker</title>
+  <meta name="application-name" content="拾景">
+  <meta name="description" content="拾景场景工坊：筛选和重导出黄鹂可播放的 CG Scene Package。">
+  <link rel="icon" type="image/png" sizes="32x32" href="./branding/scenepicker-icon-32.png?v=2">
+  <link rel="icon" type="image/png" sizes="192x192" href="./branding/scenepicker-icon-192.png?v=2">
+  <link rel="stylesheet" href="./app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./index.html" aria-label="拾景场景整理器首页"><img src="./branding/scenepicker-icon-192.png?v=2" alt="" width="44" height="44"><span class="brand-copy"><span class="brand-name">拾景 <span class="brand-english">Scenepicker</span></span><span class="brand-caption">黄鹂场景工坊</span></span></a>
+    <div class="top-actions"><a id="back-to-player" class="quiet-link" href="../"><i data-lucide="arrow-left"></i>返回黄鹂</a><button id="open-source" class="button primary"><i data-lucide="folder-open"></i>打开数据包</button></div>
+  </header>
+  <main class="workspace">
+    <aside class="rules-panel" aria-label="来源和筛选规则">
+      <div class="panel-heading"><i data-lucide="sliders-horizontal"></i><h1>整理工作流</h1></div>
+      <div class="panel-scroll">
+        <section class="step-section">
+          <div class="step-label"><span>01</span><h2>来源数据包</h2></div>
+          <div class="source-card"><i data-lucide="package"></i><strong id="source-name">尚未打开</strong><span id="source-meta">选择包含 package.json 的目录</span></div>
+          <p class="hint">适用于已导出的标准场景包。筛选结果会另存为新数据包。</p>
+        </section>
+        <section class="step-section">
+          <div class="step-label"><span>02</span><h2>选择要保留的场景</h2></div>
+          <button id="exclude-no-cg" class="rule-button" disabled><span class="rule-icon"><i data-lucide="list-filter"></i></span><span><strong>排除确认无 CG 的场景</strong><small>保留含 CG、待核对与素材目录</small></span><i data-lucide="chevron-right"></i></button>
+          <button id="keep-cg" class="rule-button subdued" disabled><span class="rule-icon"><i data-lucide="image"></i></span><span><strong>仅保留确认有 CG 的场景</strong><small>同时排除待核对与素材目录</small></span><i data-lucide="chevron-right"></i></button>
+          <div class="ratio-filter">
+            <div class="ratio-heading"><strong>按 CG 页占比批量取消</strong><span>只处理已知角色，待核对项保留</span></div>
+            <div class="ratio-input-row"><label for="cg-ratio-threshold">低于</label><input id="cg-ratio-threshold" class="text-input" type="number" min="0" max="100" step="1" value="50" disabled><span>%</span><button id="exclude-below-ratio" class="button quiet" disabled>取消选中</button></div>
+            <div class="ratio-presets" aria-label="CG 占比预设"><button type="button" data-cg-ratio="10" disabled>10%</button><button type="button" data-cg-ratio="25" disabled>25%</button><button type="button" data-cg-ratio="50" disabled>50%</button><button type="button" data-cg-ratio="75" disabled>75%</button></div>
+          </div>
+          <div class="ratio-filter">
+            <div class="ratio-heading"><strong>一键剔除短场景</strong><span>一页非空对白算一句；旁白计入，自动生成的说明页不计。</span></div>
+            <div class="ratio-input-row"><label for="dialogue-threshold">少于</label><input id="dialogue-threshold" class="text-input" type="number" min="0" step="1" value="5" disabled><span>句</span><button id="exclude-short-scenes" class="button quiet" disabled>一键剔除</button></div>
+            <div class="ratio-presets" aria-label="对白句数预设"><button type="button" data-dialogue-threshold="3" disabled>3 句</button><button type="button" data-dialogue-threshold="5" disabled>5 句</button><button type="button" data-dialogue-threshold="10" disabled>10 句</button><button type="button" data-dialogue-threshold="20" disabled>20 句</button></div>
+            <p id="short-scenes-preview" class="hint" aria-live="polite">按全部已选场景统计，不受当前搜索或分页影响。</p>
+          </div>
+          <div class="selection-note"><i data-lucide="layers"></i><p><strong>整场景保留</strong>含 CG 场景中的铺垫对白、声音和无图页面都会保留。</p></div>
+          <div class="button-pair"><button id="undo" class="button quiet" disabled><i data-lucide="undo-2"></i>撤销一步</button><button id="reset" class="button quiet" disabled><i data-lucide="rotate-ccw"></i>全部保留</button></div>
+        </section>
+        <section class="step-section recipe-section">
+          <div class="step-label"><span>03</span><h2>保存筛选方案</h2></div>
+          <p id="draft-status" class="hint">选择会在本标签页暂存。保存方案可跨标签页、跨设备继续整理。</p>
+          <div class="button-pair"><button id="save-recipe" class="button quiet" disabled><i data-lucide="download"></i>保存方案</button><button id="import-recipe" class="button quiet" disabled><i data-lucide="upload"></i>载入方案</button></div>
+        </section>
+        <p class="privacy-note"><i data-lucide="file-json"></i>卡片自动显示首张 CG；缩略图仅在本地加载，不上传。</p>
+      </div>
+    </aside>
+    <section class="scenes-panel" aria-label="场景列表">
+      <div class="scenes-heading"><div><span class="eyebrow">CURATE YOUR SCENES</span><h2>场景清单 <span id="scene-total">0</span></h2></div><span id="selection-count" class="selection-pill">尚未选择来源</span></div>
+      <div class="filters">
+        <label class="search-wrap"><i data-lucide="search"></i><input id="search" type="search" placeholder="搜索标题或场景 ID" aria-label="搜索标题或场景 ID" disabled><kbd>/</kbd></label>
+        <div id="status-tabs" class="status-tabs" role="group" aria-label="按 CG 状态显示">
+          <button data-filter="all" aria-pressed="true">全部 <span>0</span></button><button data-filter="has-cg" aria-pressed="false">有 CG <span>0</span></button><button data-filter="no-cg" aria-pressed="false">无 CG <span>0</span></button><button data-filter="unknown" aria-pressed="false">待核对 <span>0</span></button><button data-filter="catalog" aria-pressed="false">素材目录 <span>0</span></button>
+        </div>
+      </div>
+      <div class="wall-toolbar">
+        <div id="view-tabs" class="view-tabs" role="group" aria-label="按保留状态显示"><button data-view="all" aria-pressed="true">全部</button><button data-view="retained" aria-pressed="false">保留</button><button data-view="excluded" aria-pressed="false">已移出</button></div>
+        <label>排序 <select id="sort-scenes" aria-label="场景排序"><option value="source">原始顺序</option><option value="dialogue-asc">句数从少到多</option><option value="cg-desc">CG 占比从高到低</option><option value="dynamic-desc">动态页从多到少</option></select></label>
+        <label class="thumb-size-label">缩略图 <input id="thumbnail-size" aria-label="缩略图大小" type="range" min="160" max="360" step="20" value="220"></label>
+      </div>
+      <div id="list-toolbar" class="list-toolbar"><div class="bulk-actions"><button id="retain-page" class="text-button" disabled>保留筛选结果</button><span>·</span><button id="exclude-page" class="text-button" disabled>移出筛选结果</button></div><span id="visible-count">点击图片查看 · 勾选保留 · Shift 连选</span></div>
+      <div id="error-banner" class="error-banner" hidden><span id="error-text" role="alert"></span><button id="dismiss-error" aria-label="关闭错误提示">×</button></div>
+      <div class="table-scroll" id="table-scroll" tabindex="0" aria-label="连续场景缩略图">
+        <div class="scene-board" id="scene-board" hidden><div id="scene-grid" class="scene-grid"></div></div>
+        <div id="empty-state" class="empty-state"><div class="empty-icon"><i data-lucide="library"></i></div><h3>让数据包只留下需要的场景</h3><p>打开一个已导出的数据包，按 CG 状态筛选，<br>再手动调整并导出为独立的新数据包。</p><button id="empty-open" class="button primary"><i data-lucide="folder-open"></i>打开数据包目录</button><span>从全选开始 · 支持撤销 · 原包保留</span></div>
+        <div id="no-results" class="no-results" hidden><i data-lucide="search-x"></i><strong>没有符合条件的场景</strong><p>更换分类或清空搜索；已有选择仍然保留。</p><button id="clear-filters" class="button quiet">显示全部场景</button></div>
+      </div>
+      <footer class="pagination"><span id="page-range">0 个场景</span><span>连续滚动 · 无需翻页</span><button id="wall-top" class="text-button">回到顶部</button></footer>
+    </section>
+    <aside class="inspector-panel" aria-label="场景信息和导出">
+      <div class="panel-heading"><i data-lucide="clipboard-list"></i><h2>检查与导出</h2></div>
+      <div class="panel-scroll inspector-scroll">
+        <section class="summary-section"><div class="summary-main"><span>即将保留</span><strong id="retained-count">0<small>场景</small></strong></div><div class="summary-grid"><div><strong id="retained-pages">0</strong><span>完整页面</span></div><div><strong id="excluded-count">0</strong><span>排除场景</span></div></div><div class="selection-meter"><span id="selection-meter"></span></div></section>
+        <section class="detail-section"><div class="section-title"><h3>场景详情</h3><span id="detail-selection"></span></div><div id="scene-detail" class="detail-empty">点击列表中的场景，查看结构与关联信息。</div><div id="scene-preview" class="scene-preview" hidden></div></section>
+        <section class="output-section"><div class="section-title"><h3>新的数据包</h3><i data-lucide="package-check"></i></div><label class="field-label" for="output-name">输出名称</label><input id="output-name" class="text-input" placeholder="package-curated" maxlength="100" disabled><p class="hint">导出时选择存放位置；ZIP 自动补全 .cgscene.zip 后缀，可直接导入手机 App。</p><div id="plan-panel" class="plan-panel" hidden><h4>导出检查</h4><dl id="plan-stats"></dl><p id="plan-warning" class="plan-warning" hidden></p><p class="hint">选择有变动时，需要重新检查。</p></div><div id="progress-panel" class="progress-panel" hidden><div><strong id="progress-label">准备导出</strong><span id="progress-percent"></span></div><progress id="export-progress" max="100" value="0"></progress><p id="progress-detail"></p><button id="cancel-export" class="button quiet">取消导出</button></div><div id="export-result" class="export-result" hidden></div></section>
+      </div>
+      <div class="export-actions"><button id="build-plan" class="button primary wide" disabled><i data-lucide="scan-line"></i>检查导出</button><button id="export-zip" class="button primary wide" hidden disabled><i data-lucide="file-archive"></i>导出 ZIP · 手机导入</button><button id="export-package" class="button quiet wide" hidden disabled><i data-lucide="folder-output"></i>导出文件夹</button><span id="export-hint">选好场景后，检查素材与页面连接</span></div>
+    </aside>
+  </main>
+  <footer class="statusbar"><span id="status-message" role="status" aria-live="polite">准备就绪。先打开一个标准场景数据包。</span><span class="format-label">CG Scene Package</span></footer>
+  <script src="../player/vendor/lucide.min.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

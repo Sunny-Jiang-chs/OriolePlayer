@@ -26,6 +26,14 @@ dist/
 
 ## 日常操作
 
+只需交付桌面的黄鹂与拾景时，在仓库根目录执行以下命令。把输出改成尚未使用的文件名。接收方解压后从 `OriolePlayer/` 运行 `npm start` 或在 Windows 双击 `Start.cmd`。
+
+```sh
+python -B scripts/package-release.py --web-only tmp/OriolePlayer-web.zip
+```
+
+同时准备 Android 与桌面正式构建时使用下列流程。
+
 1. 修改代码并完成必要检查，确认后提交；不把游戏资源、APK、签名或配置密钥加入 Git。
 2. `build-android.ps1 -Variant Both` 构建手机 Release 与模拟器 Debug。`Start-Android.cmd` 默认只构建 Debug。
 3. 需要桌面 ZIP 时，执行 `python scripts/package-release.py`。脚本要求当前 Release 的源码记录和 SHA256 均匹配。

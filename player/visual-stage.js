@@ -1,4 +1,4 @@
-import { playbackIdentity } from "./vendor/cgscene/visual-state.js";
+import { playbackIdentity } from "../format/visual-state.js";
 import { getDecoder } from "./decoders/registry.js";
 
 let cubismRuntime;
