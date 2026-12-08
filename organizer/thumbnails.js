@@ -1,24 +1,50 @@
 import { normalizeVisualState } from '../format/visual-state.js';
 import { renderPreview } from './preview/render.js';
 
-// Choose only the first CG confirmed by the package analysis, never a filename guess.
+function usableLayer(layer, assets, requireEventCg) {
+  if (layer.visible === false || layer.opacity === 0 || layer.status !== 'available') return false;
+  if (requireEventCg && layer.role !== 'event-cg') return false;
+  const asset = assets.get(layer.assetId);
+  return asset?.status === 'available' && Boolean(asset.uri);
+}
+
+function pagePreviewAsset(page, assets, requireEventCg) {
+  if (!page || page.presentation?.mode === 'special' || page.visual?.sourceKind === 'scene-preview') return null;
+  if (page.visualState) {
+    const layers = page.visualState.layers?.filter((layer) => usableLayer(layer, assets, requireEventCg));
+    const picked = layers?.find((layer) => (assets.get(layer.assetId)?.kind || 'image') === 'image') || layers?.[0];
+    return picked ? assets.get(picked.assetId) : null;
+  }
+  const asset = page.visual?.status === 'available' ? assets.get(page.visual.assetId) : null;
+  return asset?.status === 'available' && asset.uri ? asset : null;
+}
+
+function buildPagePreview(page, ordered, assets, confirmed) {
+  const number = ordered.filter((item) => item.order < page.order).length + 1;
+  if (page.visualState) {
+    const snapshot = normalizeVisualState(page.visualState, assets);
+    const dynamic = snapshot.layers.some((layer) => layer.visible && layer.opacity && ['live2d', 'video'].includes(assets.get(layer.assetId)?.kind));
+    const kind = snapshot.layers.some((layer) => layer.visible && assets.get(layer.assetId)?.kind === 'live2d') ? 'Live2D' : '视频';
+    return {
+      snapshot, assets, key: JSON.stringify(snapshot), dynamic,
+      label: confirmed ? (dynamic ? `${kind} CG` : '图层 CG') : 'CG 待核对',
+      caption: confirmed ? `首个 CG · 第 ${number} 页${dynamic ? ' · 动态取样' : ''}` : `首张画面 · 第 ${number} 页（待核对）`,
+    };
+  }
+  return {
+    uri: assets.get(page.visual.assetId).uri,
+    caption: confirmed ? `首张 CG · 第 ${number} 页` : `首张画面 · 第 ${number} 页（待核对）`,
+  };
+}
+
+// Choose the first confirmed CG, or fall back to the first available visual when CG status is unknown.
 export function scenePreview(scene, raw, assets) {
-  const page = raw?.pages?.find((item) => item.id === scene.firstCgPageId);
-  const layers = page?.visualState?.layers?.filter((layer) => layer.visible !== false && layer.opacity !== 0
-    && layer.role === 'event-cg' && layer.status === 'available' && assets.get(layer.assetId)?.status === 'available');
-  const first = layers?.find((layer) => (assets.get(layer.assetId)?.kind || 'image') === 'image') || layers?.[0];
-  const asset = assets.get(page?.visualState ? first?.assetId : page?.visual?.assetId);
-  if ((page?.visualState ? first : page?.visual?.status === 'available') && asset?.status === 'available' && asset.uri
-      && page.presentation?.mode !== 'special' && page.visual.sourceKind !== 'scene-preview') {
-    const number = raw.pages.filter((item) => item.order < page.order).length + 1;
-    if (page.visualState) {
-      const snapshot = normalizeVisualState(page.visualState, assets);
-      const dynamic = snapshot.layers.some((layer) => layer.visible && layer.opacity && ['live2d', 'video'].includes(assets.get(layer.assetId)?.kind));
-      const kind = snapshot.layers.some((layer) => layer.visible && assets.get(layer.assetId)?.kind === 'live2d') ? 'Live2D' : '视频';
-      return { snapshot, assets, key: JSON.stringify(snapshot), dynamic,
-        label: dynamic ? `${kind} CG` : '图层 CG', caption: `首个 CG · 第 ${number} 页${dynamic ? ' · 动态取样' : ''}` };
-    }
-    return { uri: asset.uri, caption: `首张 CG · 第 ${number} 页` };
+  const ordered = [...(raw?.pages || [])].sort((a, b) => a.order - b.order);
+  const cgPage = ordered.find((item) => item.id === scene.firstCgPageId);
+  if (pagePreviewAsset(cgPage, assets, true)) return buildPagePreview(cgPage, ordered, assets, true);
+  if (scene.status === 'unknown') {
+    const firstPage = ordered.find((item) => pagePreviewAsset(item, assets, false));
+    if (firstPage) return buildPagePreview(firstPage, ordered, assets, false);
   }
   return { label: scene.status === 'no-cg' ? '无 CG' : scene.status === 'catalog' ? '素材目录' : 'CG 待核对',
     caption: scene.status === 'no-cg' ? '未包含事件 CG' : '无已确认 CG 预览' };

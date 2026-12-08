@@ -94,6 +94,34 @@ test('hidden CG and failed CG mappings are not promoted to available CG', () => 
   assert.equal(analyzePackage(input).scenes[0].status, 'unknown');
 });
 
+test('unknown scenes without explicit roles preview their first available visual', () => {
+  const input = {
+    schemaVersion: '1.2.0',
+    project: { id: 'unknown-preview', title: 'Unknown preview' },
+    assets: { visuals: [{ id: 'pic', uri: 'media/pic.png', kind: 'image', status: 'available' }], audio: [] },
+    scenes: [
+      { id: 'unlabeled', pages: [{ id: 'p0', order: 0, text: { speaker: '', body: 'hi' },
+        visual: { assetId: 'pic', status: 'available' },
+        visualState: { layers: [{ id: 'l0', assetId: 'pic', status: 'available' }] },
+        next: null, choices: [], audioEvents: [] }] },
+      { id: 'bg-only', pages: [{ id: 'b0', order: 0, text: { speaker: '', body: 'bg' },
+        visual: { assetId: 'pic', role: 'background', status: 'available' },
+        visualState: { layers: [{ id: 'l0', assetId: 'pic', role: 'background', status: 'available' }] },
+        next: null, choices: [], audioEvents: [] }] }
+    ]
+  };
+  const analysis = analyzePackage(input);
+  const assets = new Map(input.assets.visuals.map((a) => [a.id, a]));
+  assert.deepEqual(analysis.scenes.map((s) => s.status), ['unknown', 'no-cg']);
+  const first = scenePreview(analysis.scenes[0], input.scenes[0], assets);
+  assert.equal(first.label, 'CG 待核对');
+  assert.equal(first.caption, '首张画面 · 第 1 页（待核对）');
+  assert.equal(first.snapshot.layers.length, 1);
+  const second = scenePreview(analysis.scenes[1], input.scenes[1], assets);
+  assert.equal(second.snapshot, undefined);
+  assert.equal(second.uri, undefined);
+});
+
 test('invalid dynamic dependencies and malformed snapshots fail before copying', () => {
   for (const edit of [
     (p) => p.assets.visuals[0].dependencies.push('../escape'),
